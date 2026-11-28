@@ -111,6 +111,15 @@
       "ignoreTests": true
     },
     {
+      "description": "Auto-merge CRDs-catalog commits pulled by the schemas workflow",
+      "matchDatasources": ["git-refs"],
+      "matchDepNames": ["datreeio/CRDs-catalog"],
+      "matchUpdateTypes": ["digest"],
+      "automerge": true,
+      "automergeType": "branch",
+      "ignoreTests": true
+    },
+    {
       "description": "Auto-merge Grafana dashboards",
       "matchDatasources": ["custom.grafana-dashboards"],
       "matchUpdateTypes": ["major"],
