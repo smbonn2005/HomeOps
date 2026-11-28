@@ -11,10 +11,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
   cancel-in-progress: true
 
-env:
-  # renovate: datasource=github-releases depName=siderolabs/talos
-  TALOSCTL_VERSION: v1.14.6
-
 permissions:
   contents: read
 
@@ -42,6 +38,7 @@ jobs:
     runs-on: home-ops-runner
     outputs:
       images: ${{ steps.extract.outputs.images }}
+      talos-version: ${{ steps.talos-version.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,6 +48,10 @@ jobs:
 
       - name: Install Flate
         uses: home-operations/flate/action@4e07f351352d235a335e5a1f0a088eab7ec40997 # v0.8.0
+
+      - name: Get Talos Version
+        id: talos-version
+        run: echo "version=$(yq '.spec.talos.version' kubernetes/apps/system-upgrade/tuppr/upgrades/talosupgrade.yaml)" >> "$GITHUB_OUTPUT"
 
       - name: Extract Images
         id: extract
@@ -81,7 +82,7 @@ jobs:
         with:
           cache: false
           tool_versions: |
-            talosctl ${{ env.TALOSCTL_VERSION }}
+            talosctl ${{ needs.extract.outputs.talos-version }}
 
       - name: Pull Image
         env:
