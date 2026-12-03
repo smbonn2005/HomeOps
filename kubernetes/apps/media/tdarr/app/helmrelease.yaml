@@ -1,0 +1,101 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app tdarr
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: tdarr
+  dependsOn:
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
+    - name: kopiur
+      namespace: storage
+  values:
+    controllers:
+      tdarr:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/haveagitgat/tdarr
+              tag: 3.11.00@sha256:c6af95b1f9392d0590fbc7a0ff97f6c208ca1f3e5cc770d0c6fec5785c23caf9
+            env:
+              TZ: America/New_York
+              PUID: 568
+              PGID: 568
+              UMASK: "002"
+              serverIP: 0.0.0.0
+              serverPort: &serverPort 8266
+              webUIPort: &port 8265
+              internalNode: "false"
+              inContainer: "true"
+              auth: "true"
+              openBrowser: "false"
+            envFrom:
+              - secretRef:
+                  name: tdarr-secret
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 4Gi
+    service:
+      app:
+        controller: *app
+        primary: true
+        ports:
+          http:
+            port: *port
+      server:
+        controller: *app
+        type: LoadBalancer
+        annotations:
+          lbipam.cilium.io/ips: 192.168.10.98
+        ports:
+          server:
+            port: *serverPort
+    route:
+      app:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/icon: tdarr.png
+          gethomepage.dev/name: Tdarr
+          gethomepage.dev/group: Media
+        hostnames:
+          - "{{ .Release.Name }}.smbonn.me"
+        parentRefs:
+          - name: envoy-internal
+            namespace: networking
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *port
+    persistence:
+      config:
+        existingClaim: *app
+        globalMounts:
+          - path: /app/server
+            subPath: server
+          - path: /app/configs
+            subPath: configs
+      logs:
+        type: emptyDir
+        globalMounts:
+          - path: /app/logs
+      media:
+        type: nfs
+        server: "192.168.1.4"
+        path: "/mnt/Main_Pool/Media"
+        globalMounts:
+          - path: /media
+            readOnly: true
+          - path: /cache
+            subPath: Tdarr/cache
+          - path: /output
+            subPath: Tdarr/pilot
