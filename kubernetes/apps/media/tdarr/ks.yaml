@@ -1,0 +1,34 @@
+---
+# yaml-language-server: $schema=https://cluster-schemas.smbonn.me/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app tdarr
+  namespace: &namespace media
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  components:
+    - ../../../../components/kopiur/backup
+  dependsOn:
+    - name: external-secrets-stores
+      namespace: kube-system
+    - name: kopiur-repository
+      namespace: storage
+  path: ./kubernetes/apps/media/tdarr/app
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: *namespace
+  wait: false
+  interval: 30m
+  timeout: 5m
+  postBuild:
+    substitute:
+      APP: *app
+      KOPIUR_CAPACITY: 10Gi
+      KOPIUR_PUID: "568"
+      KOPIUR_PGID: "568"
