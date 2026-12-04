@@ -6,10 +6,10 @@ metadata:
 spec:
   type: ClusterIP
   ports:
-    - name: http
+    - name: https
       protocol: TCP
-      port: 80
-      targetPort: http
+      port: 443
+      targetPort: https
 ---
 apiVersion: v1
 kind: Endpoints
@@ -19,8 +19,8 @@ subsets:
   - addresses:
       - ip: "192.168.1.4"
     ports:
-      - name: http
-        port: 80
+      - name: https
+        port: 443
         protocol: TCP
 ---
 apiVersion: gateway.networking.k8s.io/v1
@@ -46,35 +46,49 @@ spec:
   rules:
     - backendRefs:
         - name: nas-ui
-          port: 80
-# ---
-# apiVersion: gateway.networking.k8s.io/v1
-# kind: BackendTLSPolicy
-# metadata:
-#   name: nas-backend-tls
-# spec:
-#   targetRefs:
-#     - group: ""
-#       kind: Service
-#       name: nas-ui
-#   validation:
-#     wellKnownCACertificates: System
-#     hostname: smbonn.me
-# ---
-# apiVersion: gateway.envoyproxy.io/v1alpha1
-# kind: BackendTrafficPolicy
-# metadata:
-#   name: nas-backend
-#   namespace: networking
-# spec:
-#   targetRefs:
-#     - group: gateway.networking.k8s.io
-#       kind: HTTPRoute
-#       name: nas-ui
-#   useClientProtocol: true
-#   connection:
-#     bufferLimit: 8Mi
-#   timeout:
-#     http:
-#       requestTimeout: 0s
-#       connectionIdleTimeout: 3600s
+          port: 443
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: nas-ui
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: nas-ui
+  validation:
+    hostname: localhost
+    caCertificateRefs:
+      - group: ""
+        kind: ConfigMap
+        name: nas-ui-tls-cert
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nas-ui-tls-cert
+data:
+  ca.crt: |-
+    -----BEGIN CERTIFICATE-----
+    MIIDrTCCApWgAwIBAgIEK9uivTANBgkqhkiG9w0BAQsFADCBgDELMAkGA1UEBhMC
+    VVMxEjAQBgNVBAoMCWlYc3lzdGVtczESMBAGA1UEAwwJbG9jYWxob3N0MSEwHwYJ
+    KoZIhvcNAQkBFhJpbmZvQGl4c3lzdGVtcy5jb20xEjAQBgNVBAgMCVRlbm5lc3Nl
+    ZTESMBAGA1UEBwwJTWFyeXZpbGxlMB4XDTI2MDUyNzIxMDAxM1oXDTI3MDYyODIx
+    MDAxM1owgYAxCzAJBgNVBAYTAlVTMRIwEAYDVQQKDAlpWHN5c3RlbXMxEjAQBgNV
+    BAMMCWxvY2FsaG9zdDEhMB8GCSqGSIb3DQEJARYSaW5mb0BpeHN5c3RlbXMuY29t
+    MRIwEAYDVQQIDAlUZW5uZXNzZWUxEjAQBgNVBAcMCU1hcnl2aWxsZTCCASIwDQYJ
+    KoZIhvcNAQEBBQADggEPADCCAQoCggEBAMIheQIhVuNfReuZPkC2r/RAcmQYfx4p
+    uEa22qFVaiaXfysO9ebBixCPS4QeiZukzOB1PxfeMStyAiLQhdyhNYvHVx5hnwxK
+    Tl/FJk9tgoQN8RKCWaKO4P6vYsvRyOXoHh2uDQYj6cDiB2E+/yjx2PvYtYp85M61
+    aGS4RhArvkPeWqUqzWakp5THaBnkZZjqDFHcBsd4WGZwzJpznSygSBk4lRil5tTI
+    Co9iU4Jz3Nmz3y4GDN48fL1YijLQswjoZZfqN7xdnkiNZrQ7mA+Z7ES4km+ftqg+
+    JGPz7VpFr4NCnOI2krrL+24tVpeexOZsMXutafYrGoNHVGaQPzEsxAMCAwEAAaMt
+    MCswFAYDVR0RBA0wC4IJbG9jYWxob3N0MBMGA1UdJQQMMAoGCCsGAQUFBwMBMA0G
+    CSqGSIb3DQEBCwUAA4IBAQCz4iz5kKAcaPlG43L9k3x9mTYqZ1RkbVu/hQF8FIfU
+    hbhP1EPbjoWDrQA0L1+VI2SNhKvl+Wzc6JSbcWEZHS7A5fEHDT+1abLPeXsTXt3s
+    FBWRjswFrylbT/GVzHahXDCHpMFsTOFCz0S3lx01XpLLOhyeJb7ulwAG6sABFobb
+    2jTYUjfl0723cFJGa/PVm1qr6J/BaM/Uf3zJs4VrLH0WolNWhTwSWA1hR8AVThQV
+    trqpSHukOVH9jcDR+gCradCKoxYOFiClwLIL4Kwhk9i/H60hU0cU0Zl/6I7L8b7n
+    f3ovIG0HzJ81TLB2aXO31dcjEKFiqypYd+ygbe8vPD2t
+    -----END CERTIFICATE-----
