@@ -97,5 +97,3 @@ spec:
             readOnly: true
           - path: /cache
             subPath: Tdarr/cache
-          - path: /output
-            subPath: Tdarr/pilot
