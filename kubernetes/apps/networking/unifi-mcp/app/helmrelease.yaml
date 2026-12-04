@@ -26,6 +26,7 @@ spec:
               UNIFI_MCP_HOST: 0.0.0.0
               UNIFI_MCP_PORT: &networkPort 3000
               UNIFI_MCP_ALLOWED_HOSTS: &networkHost unifi-network-mcp.smbonn.me
+              UNIFI_NETWORK_WEBSOCKET_ENABLED: "false"
             envFrom: &envFrom
               - secretRef:
                   name: unifi-mcp-secret
