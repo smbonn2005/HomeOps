@@ -8,7 +8,7 @@ spec:
   groups:
     - name: smartctl-exporter.rules
       rules:
-        - alert: SmartDeviceHighTemperature
+        - alert: SmartNvmeDeviceHighTemperature
           annotations:
             summary: Mounted drive {{ $labels.device }} on device {{ $labels.instance }}
               has a temperature higher than 75°C.
