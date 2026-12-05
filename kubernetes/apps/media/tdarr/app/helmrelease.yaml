@@ -68,7 +68,7 @@ spec:
           gethomepage.dev/name: Tdarr
           gethomepage.dev/group: Media
           gethomepage.dev/widget.type: tdarr
-          gethomepage.dev/widget.url: http://tdarr.media:8265
+          gethomepage.dev/widget.url: http://tdarr-app.media:8265
           gethomepage.dev/widget.key: "{{`{{HOMEPAGE_VAR_TDARR_KEY}}`}}"
         hostnames:
           - "{{ .Release.Name }}.smbonn.me"
