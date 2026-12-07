@@ -23,7 +23,7 @@ spec:
           app:
             image:
               repository: ghcr.io/linuxserver/bookstack
-              tag: v26.09.3-ls301
+              tag: v26.09.3-ls302
             env:
               TZ: America/New_York
               PUID: 1000
