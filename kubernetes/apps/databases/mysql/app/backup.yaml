@@ -16,7 +16,7 @@ spec:
           app:
             image:
               repository: ghcr.io/nfrastack/db-backup
-              tag: 5.1.2@sha256:e168f1cdbee194465b694e38311ad87a993d00e739e9f59c06ae25ea92111bfa
+              tag: 5.2.0@sha256:947ca860df6379ea85863985c0e3c10b66ac37fb08d81b37cd47244f782c8c54
             env:
               TIMEZONE: America/New_York
               BACKUP_JOB_CONCURRENCY: "1"
