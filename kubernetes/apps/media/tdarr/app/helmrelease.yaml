@@ -36,6 +36,8 @@ spec:
               inContainer: "true"
               auth: "true"
               openBrowser: "false"
+              mcpEnabled: "true"
+              mcpAllow: read
             envFrom:
               - secretRef:
                   name: tdarr-secret
