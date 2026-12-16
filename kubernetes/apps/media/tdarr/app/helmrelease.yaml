@@ -23,7 +23,7 @@ spec:
           app:
             image:
               repository: ghcr.io/haveagitgat/tdarr
-              tag: 3.12.00@sha256:335e6744d751a96633732fc45aa3e16b895d25ba20525b7179866c4b697203ff
+              tag: 3.13.00@sha256:2a77b7a641e1d9b10e59d51b6cd3d118529f821328be4cefeb08b496704e19fc
             env:
               TZ: America/New_York
               PUID: 568
@@ -36,6 +36,8 @@ spec:
               inContainer: "true"
               auth: "true"
               openBrowser: "false"
+              mcpEnabled: "true"
+              mcpAllow: read
             envFrom:
               - secretRef:
                   name: tdarr-secret
@@ -47,13 +49,10 @@ spec:
                 memory: 4Gi
     service:
       app:
-        controller: *app
-        primary: true
         ports:
           http:
             port: *port
       server:
-        controller: *app
         type: LoadBalancer
         annotations:
           lbipam.cilium.io/ips: 192.168.10.98
