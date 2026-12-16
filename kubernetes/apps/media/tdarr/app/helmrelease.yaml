@@ -49,13 +49,10 @@ spec:
                 memory: 4Gi
     service:
       app:
-        controller: *app
-        primary: true
         ports:
           http:
             port: *port
       server:
-        controller: *app
         type: LoadBalancer
         annotations:
           lbipam.cilium.io/ips: 192.168.10.98
