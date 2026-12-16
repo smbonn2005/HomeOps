@@ -37,7 +37,7 @@ spec:
               auth: "true"
               openBrowser: "false"
               mcpEnabled: "true"
-              mcpAllow: read
+              mcpAllow: write
             envFrom:
               - secretRef:
                   name: tdarr-secret
