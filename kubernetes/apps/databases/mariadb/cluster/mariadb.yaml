@@ -18,6 +18,8 @@ spec:
     antiAffinityEnabled: true
   galera:
     enabled: true
+    providerOptions:
+      pc.recovery: "false"
     recovery:
       enabled: true
       podSyncTimeout: 30m0s
