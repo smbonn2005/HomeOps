@@ -25,7 +25,7 @@ spec:
           app:
             image:
               repository: ghcr.io/pterodactyl/panel
-              tag: v1.15.3@sha256:c097d0989a21a1b453950b1544c670405976069fb6ecdbd45fddf8a2af4aaa9e
+              tag: v2.0.0@sha256:96af434e54eef2b2d30e1d451452ace011de98ce68509b2c28738365d1f079f1
             env:
               DB_HOST: mariadb.databases.svc.cluster.local
               DB_PORT: 3306
