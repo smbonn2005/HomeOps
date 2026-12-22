@@ -51,7 +51,7 @@ spec:
           app:
             image:
               repository: ghcr.io/sirkirby/unifi-protect-mcp
-              tag: 0.20.1@sha256:f41efbec5ce6f0b82416c4b0000c33fb71aff5e5c5e7e5c53286023b332f8f28
+              tag: 0.22.1@sha256:1eaa18ba048e8bc57a3f5d3dc311b782ce8a3532506755dcf3b3f0c6a9bdaa5e
             env:
               UNIFI_HOST: *unifiHost
               UNIFI_MCP_HTTP_ENABLED: "true"
